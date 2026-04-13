@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rainfall — Candidate Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#0B1F3A;--navy2:#122847;--teal:#00A8A8;--teal2:#00C2BE;
+  --teal-light:#E6F7F7;--teal-mid:#B3EBEB;
+  --bg:#F4F7FA;--surface:#FFFFFF;--surface2:#F0F4F8;
+  --border:#E2E8F0;--border2:#CBD5E1;
+  --text:#0F172A;--text2:#334155;--muted:#64748B;--muted2:#94A3B8;
+  --green:#059669;--green-bg:#ECFDF5;
+  --red:#DC2626;--red-bg:#FEF2F2;
+  --amber:#D97706;--amber-bg:#FFFBEB;
+  --purple:#7C3AED;--purple-bg:#F5F3FF;
+  --font:'Inter',sans-serif;--display:'Plus Jakarta Sans',sans-serif;
+  --shadow:0 1px 3px rgba(0,0,0,.08);--shadow-md:0 4px 16px rgba(11,31,58,.1);--shadow-lg:0 8px 32px rgba(11,31,58,.15);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh;display:flex;overflow:hidden;font-size:14px}
+.sidebar{width:220px;min-width:220px;background:var(--navy);display:flex;flex-direction:column;height:100vh;box-shadow:2px 0 8px rgba(11,31,58,.15)}
+.logo-area{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.1)}
+.logo-top{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.logo-icon{width:32px;height:32px;background:var(--teal);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-icon svg{color:#fff}
+.logo-name{font-family:var(--display);font-size:17px;font-weight:800;color:#fff;letter-spacing:-.3px}
+.logo-sub{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.5px;text-transform:uppercase;margin-left:42px}
+.nav{padding:14px 10px 0;flex:1}
+.nav-section{font-size:9px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:1.5px;padding:0 8px;margin-bottom:5px;margin-top:14px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:rgba(255,255,255,.55);transition:.15s;margin-bottom:2px;user-select:none}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-item.active{background:rgba(0,168,168,.2);color:var(--teal2);border-left:3px solid var(--teal2);padding-left:7px}
+.nav-item svg{width:15px;height:15px;flex-shrink:0}
+.roles-header{display:flex;align-items:center;justify-content:space-between;padding:0 8px;margin-bottom:4px}
+.roles-lbl{font-size:9px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:1.5px}
+.add-role-btn{width:20px;height:20px;border-radius:4px;background:rgba(255,255,255,.1);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.5);transition:.15s}
+.add-role-btn:hover{background:rgba(0,168,168,.3);color:var(--teal2)}
+.roles-list{padding:0 10px;overflow-y:auto;max-height:200px}
+.role-item{display:flex;align-items:center;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:12px;color:rgba(255,255,255,.5);transition:.15s;margin-bottom:1px;gap:6px}
+.role-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.role-item.active{color:var(--teal2);background:rgba(0,168,168,.12)}
+.role-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.role-acts{display:none;gap:2px}
+.role-item:hover .role-acts{display:flex}
+.rdot{background:none;border:none;cursor:pointer;color:rgba(255,255,255,.3);padding:1px 4px;border-radius:3px;font-size:11px;transition:.15s}
+.rdot:hover{color:var(--red)}
+.role-cnt{font-size:10px;background:rgba(255,255,255,.1);padding:1px 5px;border-radius:3px;flex-shrink:0;color:rgba(255,255,255,.45)}
+.sidebar-foot{padding:12px 10px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:6px}
+.sb-btn{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border-radius:7px;background:none;border:1px solid rgba(255,255,255,.12);cursor:pointer;font-family:var(--font);font-size:12px;color:rgba(255,255,255,.45);transition:.15s;text-align:left}
+.sb-btn:hover{border-color:var(--teal);color:var(--teal2)}
+.main{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden;min-width:0;background:var(--bg)}
+.topbar{padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow);flex-shrink:0}
+.page-title{font-family:var(--display);font-size:18px;font-weight:700;color:var(--navy);letter-spacing:-.3px}
+.page-title span{color:var(--teal)}
+.topbar-right{display:flex;gap:8px;align-items:center}
+.btn{padding:7px 14px;border-radius:8px;border:none;cursor:pointer;font-family:var(--font);font-size:12px;font-weight:600;transition:.15s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;line-height:1}
+.btn-primary{background:var(--teal);color:#fff;box-shadow:0 1px 3px rgba(0,168,168,.3)}
+.btn-primary:hover{background:var(--teal2)}
+.btn-outline{background:#fff;color:var(--text2);border:1px solid var(--border2)}
+.btn-outline:hover{border-color:var(--teal);color:var(--teal)}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-danger{background:var(--red-bg);color:var(--red);border:1px solid #FCA5A5}
+.btn-danger:hover{background:#FEE2E2}
+.btn-success{background:var(--green-bg);color:var(--green);border:1px solid #6EE7B7}
+.btn-success:hover{background:#D1FAE5}
+.content{flex:1;overflow-y:auto;padding:20px 24px}
+.stats-row{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:18px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow)}
+.stat-card .sl{font-size:10px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.stat-card .sv{font-family:var(--display);font-size:22px;font-weight:700;line-height:1}
+/* BULK BAR */
+.bulk-bar{display:none;align-items:center;gap:10px;padding:10px 16px;background:var(--navy);border-radius:10px;margin-bottom:12px;color:#fff}
+.bulk-bar.visible{display:flex}
+.bulk-count{font-size:13px;font-weight:600;flex:1}
+.bulk-act{padding:6px 12px;border-radius:6px;border:none;cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font);transition:.15s}
+.bulk-stage{background:var(--teal);color:#fff}.bulk-stage:hover{background:var(--teal2)}
+.bulk-del{background:#DC2626;color:#fff}.bulk-del:hover{background:#B91C1C}
+.bulk-clr{background:rgba(255,255,255,.15);color:#fff}.bulk-clr:hover{background:rgba(255,255,255,.25)}
+/* FILTERS */
+.filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.search-wrap{position:relative}
+.search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted2);width:13px;height:13px;pointer-events:none}
+.search-input{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 12px 7px 30px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;width:200px;transition:.15s;box-shadow:var(--shadow)}
+.search-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,168,168,.1)}
+.filter-select{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 12px;color:var(--text2);font-family:var(--font);font-size:13px;outline:none;cursor:pointer;box-shadow:var(--shadow)}
+.filter-select:focus{border-color:var(--teal)}
+/* TABLE */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--surface2)}
+thead th{padding:10px 14px;text-align:left;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--border);white-space:nowrap}
+.sel-col{width:36px;text-align:center}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s;cursor:pointer}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--teal-light)}
+tbody tr.row-selected{background:#EFF6FF}
+tbody td{padding:11px 14px;vertical-align:middle;font-size:13px}
+.cname{font-weight:600;color:var(--navy);font-size:13px}
+.cemail{font-size:11px;color:var(--muted);margin-top:1px}
+.no-res{padding:48px;text-align:center;color:var(--muted);font-size:13px}
+input[type=checkbox]{width:15px;height:15px;cursor:pointer;accent-color:var(--teal)}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.bdot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.b-contacted{background:#EEF2FF;color:#4338CA;border-color:#C7D2FE}.b-contacted .bdot{background:#6366F1}
+.b-screening1{background:var(--amber-bg);color:var(--amber);border-color:#FDE68A}.b-screening1 .bdot{background:var(--amber)}
+.b-interview{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}.b-interview .bdot{background:#3B82F6}
+.b-techinterview{background:var(--purple-bg);color:var(--purple);border-color:#DDD6FE}.b-techinterview .bdot{background:var(--purple)}
+.b-cofounder{background:#FFF7ED;color:#C2410C;border-color:#FED7AA}.b-cofounder .bdot{background:#F97316}
+.b-offer{background:var(--teal-light);color:#0F766E;border-color:var(--teal-mid)}.b-offer .bdot{background:var(--teal)}
+.b-hired{background:var(--green-bg);color:var(--green);border-color:#A7F3D0}.b-hired .bdot{background:var(--green)}
+.b-withdrew{background:#FFF7ED;color:#92400E;border-color:#FDE68A}.b-withdrew .bdot{background:var(--amber)}
+.b-rejected{background:var(--red-bg);color:var(--red);border-color:#FECACA}.b-rejected .bdot{background:var(--red)}
+/* OVERLAY & MODAL */
+.overlay{position:fixed;inset:0;background:rgba(11,31,58,.45);z-index:200;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:16px;width:600px;max-width:95vw;max-height:90vh;overflow-y:auto;padding:26px;transform:translateY(12px);transition:transform .2s;box-shadow:var(--shadow-lg)}
+.overlay.open .modal{transform:translateY(0)}
+.modal-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-family:var(--display);font-size:19px;font-weight:700;color:var(--navy)}
+.modal-title span{color:var(--teal)}
+.close-btn{width:28px;height:28px;border-radius:6px;background:var(--surface2);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;font-weight:600;flex-shrink:0;transition:.15s}
+.close-btn:hover{background:var(--border);color:var(--text)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-row.single{grid-template-columns:1fr}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+.fg input,.fg select,.fg textarea{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 11px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;transition:.15s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,168,168,.1);background:#fff}
+.fg textarea{resize:vertical;min-height:68px;line-height:1.5}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+/* DETAIL */
+.det-modal{width:680px}
+.det-top{display:flex;align-items:flex-start;gap:14px;margin-bottom:20px}
+.det-avatar{width:50px;height:50px;border-radius:12px;background:linear-gradient(135deg,var(--navy),var(--teal));display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:18px;font-weight:700;color:#fff;flex-shrink:0}
+.det-name{font-family:var(--display);font-size:20px;font-weight:700;color:var(--navy)}
+.det-meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.mpill{background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:2px 8px;font-size:11px;color:var(--text2);font-weight:500}
+.sec-t{font-size:10px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.6px;padding-bottom:7px;border-bottom:2px solid var(--teal-light);margin-bottom:10px}
+.det-sec{margin-bottom:20px}
+.pipeline-track{display:flex;border-radius:8px;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow)}
+.ps{flex:1;padding:7px 3px;text-align:center;font-size:8.5px;font-weight:700;text-transform:uppercase;background:var(--surface2);border-right:1px solid var(--border);cursor:pointer;transition:.15s;color:var(--muted);line-height:1.4}
+.ps:last-child{border-right:none}
+.ps:hover{background:var(--teal-light);color:var(--teal)}
+.ps.act-contacted{background:#EEF2FF;color:#4338CA}
+.ps.act-screening1{background:var(--amber-bg);color:var(--amber)}
+.ps.act-interview{background:#EFF6FF;color:#1D4ED8}
+.ps.act-techinterview{background:var(--purple-bg);color:var(--purple)}
+.ps.act-cofounder{background:#FFF7ED;color:#C2410C}
+.ps.act-offer{background:var(--teal-light);color:#0F766E}
+.ps.act-hired{background:var(--green-bg);color:var(--green)}
+.ps.act-withdrew{background:#FFF7ED;color:#92400E}
+.ps.act-rejected{background:var(--red-bg);color:var(--red)}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.icell{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:9px 11px}
+.icell .il{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.icell .iv{font-size:12px;color:var(--text)}
+.fb-list{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.fb-item{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:11px;border-left:3px solid var(--teal)}
+.fb-item.fb-outcome{border-left-color:var(--red)}
+.fb-item.fb-withdrew{border-left-color:var(--amber)}
+.fb-top{display:flex;justify-content:space-between;margin-bottom:4px}
+.fb-author{font-size:11px;font-weight:700;color:var(--navy)}
+.fb-date{font-size:10px;color:var(--muted)}
+.fb-text{font-size:12px;line-height:1.55;color:var(--text2)}
+.fb-form{display:flex;flex-direction:column;gap:7px}
+.fb-form input,.fb-form textarea{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:8px 11px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;transition:.15s}
+.fb-form input:focus,.fb-form textarea:focus{border-color:var(--teal);background:#fff}
+.fb-form textarea{min-height:60px;resize:vertical;line-height:1.5}
+/* OUTCOME MODAL */
+.outcome-chips{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px}
+.o-chip{padding:8px 10px;border:1px solid var(--border2);border-radius:8px;cursor:pointer;font-size:12px;font-weight:500;color:var(--text2);background:#fff;transition:.15s;text-align:center}
+.o-chip:hover{border-color:var(--teal);color:var(--teal)}
+.o-chip.sel-rej{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.o-chip.sel-wit{border-color:var(--amber);background:var(--amber-bg);color:var(--amber)}
+/* LINKEDIN BOX */
+.li-box{background:linear-gradient(135deg,#EFF6FF,#E6F7F7);border:1px solid #BFDBFE;border-radius:10px;padding:14px;margin-bottom:16px}
+.li-box h3{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.li-row{display:flex;gap:7px}
+.li-input{flex:1;background:#fff;border:1px solid var(--border2);border-radius:7px;padding:8px 11px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;transition:.15s}
+.li-input:focus{border-color:#0A66C2}
+.li-status{font-size:11px;margin-top:6px;min-height:16px;font-weight:500}
+.li-status.loading{color:var(--teal)}.li-status.success{color:var(--green)}.li-status.error{color:var(--amber)}
+.divider-or{display:flex;align-items:center;gap:8px;margin:14px 0;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.divider-or::before,.divider-or::after{content:'';flex:1;height:1px;background:var(--border)}
+/* CSV */
+.csv-drop{border:2px dashed var(--border2);border-radius:10px;padding:28px;text-align:center;cursor:pointer;transition:.2s;background:var(--surface2);margin-bottom:14px}
+.csv-drop:hover,.csv-drop.drag{border-color:var(--teal);background:var(--teal-light)}
+.csv-drop p{font-size:13px;color:var(--muted);margin-top:8px}
+.csv-drop strong{color:var(--teal)}
+.csv-preview{background:var(--surface2);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:14px}
+.csv-phd{padding:9px 14px;font-size:11px;font-weight:700;color:var(--navy);border-bottom:1px solid var(--border);display:flex;justify-content:space-between}
+.csv-map{padding:12px;display:flex;flex-direction:column;gap:7px}
+.csv-map-row{display:grid;grid-template-columns:1fr 18px 1fr;align-items:center;gap:8px;font-size:12px}
+.col-name{color:var(--muted);font-family:monospace;background:var(--border);padding:3px 7px;border-radius:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.csv-map-row select{background:#fff;border:1px solid var(--border);border-radius:6px;padding:5px 7px;font-family:var(--font);font-size:11px;color:var(--text);outline:none}
+.csv-map-row select:focus{border-color:var(--teal)}
+.csv-info{font-size:11px;color:var(--muted);padding:0 14px 10px}
+.import-res{border-radius:8px;padding:10px 14px;font-size:13px;font-weight:600;display:none;margin-top:10px}
+.import-res.ok{background:var(--green-bg);border:1px solid #A7F3D0;color:var(--green)}
+.import-res.err{background:var(--red-bg);border:1px solid #FECACA;color:var(--red)}
+/* AI PANEL */
+.ai-panel{width:290px;min-width:290px;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;height:100vh}
+.ai-header{padding:0 16px;height:60px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-shrink:0}
+.ai-header h2{font-family:var(--display);font-size:13px;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:7px}
+.ai-dot{width:7px;height:7px;border-radius:50%;background:var(--muted2)}
+.ai-dot.on{background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.ai-badge{font-size:9px;background:var(--surface2);color:var(--muted);padding:2px 7px;border-radius:20px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;border:1px solid var(--border2)}
+.ai-badge.on{background:var(--teal-light);color:var(--teal);border-color:var(--teal-mid)}
+.api-key-bar{padding:10px 12px;background:#FFFBEB;border-bottom:1px solid #FDE68A;flex-shrink:0}
+.api-key-bar p{font-size:11px;color:#92400E;font-weight:600;margin-bottom:6px}
+.api-key-row{display:flex;gap:6px}
+.api-key-input{flex:1;background:#fff;border:1px solid #FDE68A;border-radius:6px;padding:6px 9px;font-family:var(--font);font-size:11px;color:var(--text);outline:none}
+.api-key-save{padding:6px 10px;background:var(--navy);color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font);white-space:nowrap}
+.api-key-save:hover{background:var(--navy2)}
+.ai-messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
+.msg{padding:9px 11px;border-radius:9px;font-size:12px;line-height:1.55;max-width:95%}
+.msg-ai{background:var(--surface2);border:1px solid var(--border);align-self:flex-start;color:var(--text2)}
+.msg-user{background:var(--navy);color:#fff;align-self:flex-end}
+.msg-lbl{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:3px}
+.msg-user .msg-lbl{color:rgba(255,255,255,.45)}
+.ai-input-area{padding:10px;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0}
+.ai-iw{display:flex;gap:6px;align-items:flex-end}
+.ai-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:8px 10px;color:var(--text);font-family:var(--font);font-size:12px;outline:none;resize:none;line-height:1.4;min-height:36px;max-height:80px;transition:.15s}
+.ai-input:focus{border-color:var(--teal);background:#fff}
+.ai-input:disabled{opacity:.5;cursor:not-allowed}
+.ai-send{width:34px;height:34px;border-radius:7px;background:var(--teal);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.15s}
+.ai-send:hover{background:var(--teal2)}
+.ai-send:disabled{opacity:.35;cursor:not-allowed}
+.ai-hint{font-size:9px;color:var(--muted2);margin-top:4px;text-align:center}
+/* SOURCING BANNER */
+.src-banner{background:linear-gradient(135deg,var(--navy),var(--navy2));border-radius:10px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;gap:12px;color:#fff}
+.src-banner h3{font-family:var(--display);font-size:14px;font-weight:700}
+.src-banner p{font-size:11px;color:rgba(255,255,255,.6);margin-top:2px}
+.mv-btn{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);padding:4px 9px;border-radius:5px;font-size:10px;font-family:var(--font);font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap}
+.mv-btn:hover{background:var(--teal);border-color:var(--teal)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.toast-el{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:8px 18px;border-radius:8px;font-size:12px;font-weight:600;z-index:9999;box-shadow:var(--shadow-md);transition:opacity .3s}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo-area">
+    <div class="logo-top">
+      <div class="logo-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22V12M12 12C12 7 7 3 3 5M12 12C12 7 17 3 21 5M12 12L8 17M12 12L16 17"/></svg></div>
+      <span class="logo-name">Rainfall</span>
+    </div>
+    <div class="logo-sub">Candidate Tracker</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Views</div>
+    <div class="nav-item" id="nav-sourcing" onclick="setView('sourcing')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Sourcing
+    </div>
+    <div class="nav-item active" id="nav-pipeline" onclick="setView('pipeline')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Pipeline
+    </div>
+    <div class="nav-item" id="nav-all" onclick="setView('all')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>All Candidates
+    </div>
+    <div class="nav-section">Roles</div>
+    <div class="roles-header">
+      <span class="roles-lbl">Job Roles</span>
+      <button class="add-role-btn" onclick="openRoleModal(null)"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <div class="roles-list" id="rolesList"></div>
+  </nav>
+  <div class="sidebar-foot">
+    <button class="sb-btn" onclick="hardRefresh()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Refresh
+    </button>
+    <button class="sb-btn" onclick="exportBackup()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Backup Data
+    </button>
+    <button class="sb-btn" onclick="document.getElementById('restoreInput').click()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Restore Backup
+    </button>
+    <input type="file" id="restoreInput" accept=".json" style="display:none" onchange="restoreBackup(this)">
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="page-title" id="pageTitle">Active <span>Pipeline</span></div>
+    <div class="topbar-right">
+      <button class="btn btn-outline btn-sm" onclick="openCsvModal()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Import CSV
+      </button>
+      <button class="btn btn-outline btn-sm" onclick="exportCSV()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export CSV
+      </button>
+      <button class="btn btn-primary" onclick="openAddModal()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>Add Candidate
+      </button>
+    </div>
+  </header>
+  <div class="content">
+    <div class="stats-row" id="statsRow"></div>
+    <div class="src-banner" id="srcBanner" style="display:none">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <div><h3>Sourcing Pool</h3><p>Candidates at <strong>0. Contacted</strong>. Move them to the pipeline when ready.</p></div>
+    </div>
+    <div class="bulk-bar" id="bulkBar">
+      <span class="bulk-count" id="bulkCount">0 selected</span>
+      <button class="bulk-act bulk-stage" onclick="openBulkStage()">Change Stage</button>
+      <button class="bulk-act bulk-del" onclick="bulkDelete()">Delete Selected</button>
+      <button class="bulk-act bulk-clr" onclick="clearSel()">✕ Clear</button>
+    </div>
+    <div class="filters">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input class="search-input" id="searchInput" placeholder="Search candidates…" oninput="renderTable()">
+      </div>
+      <select class="filter-select" id="filterRole" onchange="renderTable()"><option value="">All Roles</option></select>
+      <select class="filter-select" id="filterStatus" onchange="renderTable()"><option value="">All Stages</option></select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th class="sel-col"><input type="checkbox" id="selAll" onchange="toggleSelAll(this)"></th>
+          <th>Candidate</th><th>Role</th><th>Stage</th><th>Source</th><th>Added</th><th>Notes</th><th></th>
+        </tr></thead>
+        <tbody id="tBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- AI PANEL -->
+<div class="ai-panel">
+  <div class="ai-header">
+    <h2><span class="ai-dot" id="aiDot"></span> AI Assistant</h2>
+    <span class="ai-badge" id="aiBadge">No Key</span>
+  </div>
+  <div class="api-key-bar" id="apiKeyBar">
+    <p>⚠ Paste your Gemini API key</p>
+    <div class="api-key-row">
+      <input class="api-key-input" id="apiKeyInput" type="password" placeholder="AIza…" onkeydown="if(event.key==='Enter')saveApiKey()">
+      <button class="api-key-save" onclick="saveApiKey()">Connect</button>
+    </div>
+  </div>
+  <div class="ai-messages" id="aiMsgs">
+    <div class="msg msg-ai"><div class="msg-lbl">Assistant</div>Enter your Gemini API key to connect. Get a free key at aistudio.google.com.</div>
+  </div>
+  <div class="ai-input-area">
+    <div class="ai-iw">
+      <textarea class="ai-input" id="aiInput" placeholder="Ask me to make changes…" rows="1" onkeydown="aiKey(event)" disabled></textarea>
+      <button class="ai-send" id="aiSendBtn" onclick="sendAI()" disabled>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg>
+      </button>
+    </div>
+    <div class="ai-hint">Enter to send · Shift+Enter newline</div>
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="overlay" id="addOverlay">
+  <div class="modal">
+    <div class="modal-hd"><div class="modal-title" id="addTitle">Add <span>Candidate</span></div><div class="close-btn" onclick="closeAdd()">✕</div></div>
+    <div class="li-box">
+      <h3><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg> Import from LinkedIn</h3>
+      <div class="li-row">
+        <input class="li-input" id="liUrl" placeholder="https://linkedin.com/in/username">
+        <button class="btn btn-outline btn-sm" onclick="importLI()">Import</button>
+      </div>
+      <div class="li-status" id="liStatus"></div>
+    </div>
+    <div class="divider-or">or fill manually</div>
+    <div class="form-row">
+      <div class="fg"><label>First Name *</label><input id="cFirst" placeholder="Jane"></div>
+      <div class="fg"><label>Last Name *</label><input id="cLast" placeholder="Doe"></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>Email</label><input type="email" id="cEmail" placeholder="jane@email.com"></div>
+      <div class="fg"><label>Phone</label><input id="cPhone" placeholder="+1 555 000 0000"></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>Job Role *</label><select id="cRole"></select></div>
+      <div class="fg"><label>Stage</label><select id="cStatus"></select></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>Current Company</label><input id="cCompany" placeholder="Acme Corp"></div>
+      <div class="fg"><label>Current Title</label><input id="cJobTitle" placeholder="Senior Engineer"></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>Source</label>
+        <select id="cSource"><option value="">— Select —</option><option>LinkedIn</option><option>Indeed</option><option>Referral</option><option>Direct</option><option>Agency</option><option>Other</option></select>
+      </div>
+      <div class="fg"><label>LinkedIn / Portfolio</label><input id="cLink" placeholder="https://…"></div>
+    </div>
+    <div class="form-row single"><div class="fg"><label>Notes</label><textarea id="cNotes" placeholder="General notes…"></textarea></div></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeAdd()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCandidate()">Save Candidate</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="overlay" id="detOverlay">
+  <div class="modal det-modal">
+    <div class="modal-hd">
+      <div class="det-top">
+        <div class="det-avatar" id="dAvatar"></div>
+        <div><div class="det-name" id="dName"></div><div class="det-meta" id="dMeta"></div></div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:flex-start">
+        <button class="btn btn-outline btn-sm" onclick="editFromDet()">Edit</button>
+        <div class="close-btn" onclick="closeDet()">✕</div>
+      </div>
+    </div>
+    <div class="det-sec">
+      <div class="sec-t">Pipeline Stage — click to update</div>
+      <div class="pipeline-track" id="pTrack"></div>
+    </div>
+    <div class="det-sec"><div class="sec-t">Info</div><div class="info-grid" id="dInfo"></div></div>
+    <div class="det-sec"><div class="sec-t">Notes</div><div id="dNotes" style="font-size:13px;color:var(--text2);line-height:1.6"></div></div>
+    <div class="det-sec">
+      <div class="sec-t">Feedback & Activity</div>
+      <div class="fb-list" id="fbList"></div>
+      <div class="fb-form">
+        <input id="fbAuthor" placeholder="Your name">
+        <textarea id="fbText" placeholder="Add feedback, interview notes…"></textarea>
+        <div><button class="btn btn-success btn-sm" onclick="addFeedback()">Add Note</button></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:space-between;padding-top:14px;border-top:1px solid var(--border)">
+      <button class="btn btn-danger btn-sm" onclick="deleteCand()">Delete Candidate</button>
+      <button class="btn btn-primary btn-sm" id="mvPipelineBtn" onclick="moveToPipeline()" style="display:none">→ Move to Pipeline</button>
+    </div>
+  </div>
+</div>
+
+<!-- ROLE MODAL -->
+<div class="overlay" id="roleOverlay">
+  <div class="modal" style="width:460px">
+    <div class="modal-hd"><div class="modal-title" id="roleModalTitle">New <span>Role</span></div><div class="close-btn" onclick="closeRoleModal()">✕</div></div>
+    <div class="form-row">
+      <div class="fg"><label>Role Title *</label><input id="roleTitle" placeholder="e.g. Senior Backend Engineer"></div>
+      <div class="fg"><label>Department</label><input id="roleDept" placeholder="e.g. Engineering"></div>
+    </div>
+    <div class="form-row single"><div class="fg"><label>Description (optional)</label><textarea id="roleDesc" placeholder="What is this role about?"></textarea></div></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeRoleModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRole()">Save Role</button>
+    </div>
+  </div>
+</div>
+
+<!-- OUTCOME MODAL -->
+<div class="overlay" id="outcomeOverlay">
+  <div class="modal" style="width:500px">
+    <div class="modal-hd"><div class="modal-title" id="outcomeTitle">Mark as <span>Rejected</span></div><div class="close-btn" onclick="closeOutcome()">✕</div></div>
+    <div class="fg" style="margin-bottom:14px">
+      <label>Reason</label>
+      <div class="outcome-chips" id="outcomeChips"></div>
+    </div>
+    <div class="fg" style="margin-bottom:4px">
+      <label>Additional Notes</label>
+      <textarea id="outcomeNotes" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;resize:vertical;min-height:75px;line-height:1.5;width:100%;transition:.15s" placeholder="Any additional context…"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeOutcome()">Cancel</button>
+      <button class="btn btn-danger" id="outcomeBtn" onclick="confirmOutcome()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- BULK STAGE MODAL -->
+<div class="overlay" id="bulkStageOverlay">
+  <div class="modal" style="width:400px">
+    <div class="modal-hd"><div class="modal-title">Change <span>Stage</span></div><div class="close-btn" onclick="closeBulkStage()">✕</div></div>
+    <div class="fg" style="margin-bottom:20px">
+      <label>Move selected candidates to</label>
+      <select id="bulkStageSel" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;width:100%"></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeBulkStage()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmBulkStage()">Apply</button>
+    </div>
+  </div>
+</div>
+
+<!-- CSV MODAL -->
+<div class="overlay" id="csvOverlay">
+  <div class="modal" style="width:620px">
+    <div class="modal-hd"><div class="modal-title">Import <span>CSV</span></div><div class="close-btn" onclick="closeCsvModal()">✕</div></div>
+    <div class="csv-drop" id="csvDrop" onclick="document.getElementById('csvFile').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleCsvDrop(event)">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <p>Drop your CSV here or <strong>browse to upload</strong></p>
+      <p style="font-size:11px;margin-top:4px">Any CSV with candidate info — columns mapped below</p>
+    </div>
+    <input type="file" id="csvFile" accept=".csv" style="display:none" onchange="handleCsvFile(this.files[0])">
+    <div id="csvPreview" style="display:none">
+      <div class="csv-preview">
+        <div class="csv-phd"><span>Map columns</span><span id="csvRowCount" style="color:var(--teal);font-weight:700"></span></div>
+        <div class="csv-map" id="csvMapArea"></div>
+        <div class="csv-info" id="csvInfo"></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Assign Job Role *</label><select id="csvRole"></select></div>
+        <div class="fg"><label>Default Stage</label><select id="csvStage"></select></div>
+      </div>
+    </div>
+    <div class="import-res" id="csvResult"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeCsvModal()">Cancel</button>
+      <button class="btn btn-primary" id="csvImportBtn" onclick="runCsvImport()" style="display:none">Import Candidates</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let candidates = JSON.parse(localStorage.getItem('rct_candidates') || '[]');
+let roles      = JSON.parse(localStorage.getItem('rct_roles') || '[]');
+let view = 'pipeline', filterRoleId = null, editingId = null, detId = null, editRoleId = null;
+let aiHistory = [];
+let selectedIds = new Set();
+
+const STAGES = [
+  {id:'contacted',    label:'0. Contacted',      short:'Contacted'},
+  {id:'screening1',   label:'1. 1st Screening',  short:'Screening'},
+  {id:'interview',    label:'2. Interview',       short:'Interview'},
+  {id:'techinterview',label:'3. Tech Interview',  short:'Tech Int.'},
+  {id:'cofounder',    label:'4. Co-Founder',      short:'Co-Found.'},
+  {id:'offer',        label:'Offer',              short:'Offer'},
+  {id:'hired',        label:'Hired',              short:'Hired'},
+  {id:'withdrew',     label:'Withdrew',           short:'Withdrew'},
+  {id:'rejected',     label:'Rejected',           short:'Rejected'},
+];
+
+const REJECTED_REASONS = ['Not enough experience','Culture fit','Salary mismatch','Another candidate selected','Position cancelled','Failed technical assessment','Communication issues','Other'];
+const WITHDREW_REASONS = ['Accepted another offer','Personal reasons','Salary expectations','Location / remote policy','Company culture concerns','Role changed','No response','Other'];
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
+const persist = () => { localStorage.setItem('rct_candidates',JSON.stringify(candidates)); localStorage.setItem('rct_roles',JSON.stringify(roles)); };
+
+if (!roles.length) {
+  roles = [{id:uid(),title:'Frontend Developer',dept:'Engineering',desc:''},{id:uid(),title:'Product Manager',dept:'Product',desc:''},{id:uid(),title:'UX Designer',dept:'Design',desc:''}];
+  persist();
+}
+
+// ══════════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════════
+function renderAll(){ renderStats(); renderSidebar(); renderTable(); populateSel(); }
+
+function renderStats(){
+  const pool = filterRoleId ? candidates.filter(c=>c.roleId===filterRoleId) : candidates;
+  const d = [
+    {l:'Sourcing',   v:pool.filter(c=>c.status==='contacted').length,   col:'var(--purple)'},
+    {l:'Pipeline',   v:pool.filter(c=>!['contacted','hired','rejected','withdrew'].includes(c.status)).length, col:'var(--navy)'},
+    {l:'Interviews', v:pool.filter(c=>['interview','techinterview','cofounder'].includes(c.status)).length, col:'#1D4ED8'},
+    {l:'Offer',      v:pool.filter(c=>c.status==='offer').length,        col:'var(--teal)'},
+    {l:'Hired',      v:pool.filter(c=>c.status==='hired').length,        col:'var(--green)'},
+    {l:'Withdrew',   v:pool.filter(c=>c.status==='withdrew').length,     col:'var(--amber)'},
+    {l:'Rejected',   v:pool.filter(c=>c.status==='rejected').length,     col:'var(--red)'},
+  ];
+  document.getElementById('statsRow').innerHTML = d.map(x=>`<div class="stat-card"><div class="sl">${x.l}</div><div class="sv" style="color:${x.col}">${x.v}</div></div>`).join('');
+}
+
+function renderSidebar(){
+  document.getElementById('rolesList').innerHTML = roles.map(r=>{
+    const cnt = candidates.filter(c=>c.roleId===r.id).length;
+    return `<div class="role-item ${filterRoleId===r.id?'active':''}" onclick="filterByRole('${r.id}')">
+      <span class="role-name" title="${r.title}">${r.title}</span>
+      <span class="role-acts">
+        <button class="rdot" onclick="event.stopPropagation();openRoleModal('${r.id}')">✎</button>
+        <button class="rdot" onclick="event.stopPropagation();deleteRole('${r.id}')">✕</button>
+      </span>
+      <span class="role-cnt">${cnt}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderTable(){
+  const search  = document.getElementById('searchInput').value.toLowerCase();
+  const statusF = document.getElementById('filterStatus').value;
+  const roleF   = document.getElementById('filterRole').value;
+  let list = candidates.filter(c=>{
+    if(view==='sourcing') return c.status==='contacted';
+    if(view==='pipeline') return c.status!=='contacted';
+    return true;
+  }).filter(c=>{
+    const nm=(c.firstName+' '+c.lastName).toLowerCase();
+    return (!search||nm.includes(search)||(c.email||'').toLowerCase().includes(search))
+      && (!statusF||c.status===statusF) && (!roleF||c.roleId===roleF)
+      && (!filterRoleId||c.roleId===filterRoleId);
+  });
+  const tb=document.getElementById('tBody');
+  if(!list.length){tb.innerHTML=`<tr><td colspan="8" class="no-res">No candidates found.</td></tr>`;renderStats();return;}
+  tb.innerHTML=list.map(c=>{
+    const role=roles.find(r=>r.id===c.roleId);
+    const stage=STAGES.find(s=>s.id===c.status)||STAGES[0];
+    const date=c.createdAt?new Date(c.createdAt).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'—';
+    const fbCnt=(c.feedback||[]).length;
+    const isSelected=selectedIds.has(c.id);
+    return `<tr onclick="openDet('${c.id}')" class="${isSelected?'row-selected':''}">
+      <td class="sel-col" onclick="event.stopPropagation()"><input type="checkbox" class="row-cb" value="${c.id}" ${isSelected?'checked':''} onchange="onRowCheck(this)"></td>
+      <td><div class="cname">${c.firstName} ${c.lastName}</div><div class="cemail">${c.email||'—'}</div></td>
+      <td style="color:var(--text2);font-size:12px">${role?role.title:'—'}</td>
+      <td><span class="badge b-${c.status}"><span class="bdot"></span>${stage.short}</span></td>
+      <td style="color:var(--muted);font-size:12px">${c.source||'—'}</td>
+      <td style="color:var(--muted);font-size:12px">${date}</td>
+      <td style="color:var(--muted);font-size:12px">${fbCnt?fbCnt+' note'+(fbCnt>1?'s':''):'—'}</td>
+      <td onclick="event.stopPropagation()" style="white-space:nowrap;display:flex;gap:4px;align-items:center">
+        ${c.status==='contacted'?`<button class="mv-btn" onclick="quickMove('${c.id}')">→ Pipeline</button>`:''}
+        <button class="btn btn-outline btn-sm" onclick="openAddModal('${c.id}')">Edit</button>
+      </td>
+    </tr>`;
+  }).join('');
+  renderStats();
+}
+
+function populateSel(){
+  const opts=roles.map(r=>`<option value="${r.id}">${r.title}</option>`).join('');
+  document.getElementById('cRole').innerHTML=opts;
+  document.getElementById('filterRole').innerHTML=`<option value="">All Roles</option>`+opts;
+  document.getElementById('cStatus').innerHTML=STAGES.map(s=>`<option value="${s.id}">${s.label}</option>`).join('');
+  document.getElementById('filterStatus').innerHTML=`<option value="">All Stages</option>`+STAGES.map(s=>`<option value="${s.id}">${s.label}</option>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  SELECTION & BULK
+// ══════════════════════════════════════════════
+function onRowCheck(cb){
+  if(cb.checked) selectedIds.add(cb.value); else selectedIds.delete(cb.value);
+  updateBulkBar();
+  const row=cb.closest('tr');
+  if(row) row.classList.toggle('row-selected',cb.checked);
+}
+function toggleSelAll(cb){
+  document.querySelectorAll('.row-cb').forEach(el=>{
+    el.checked=cb.checked;
+    if(cb.checked) selectedIds.add(el.value); else selectedIds.delete(el.value);
+    const row=el.closest('tr');if(row)row.classList.toggle('row-selected',cb.checked);
+  });
+  updateBulkBar();
+}
+function clearSel(){
+  selectedIds.clear();
+  document.querySelectorAll('.row-cb').forEach(el=>{el.checked=false;const r=el.closest('tr');if(r)r.classList.remove('row-selected');});
+  const sa=document.getElementById('selAll');if(sa)sa.checked=false;
+  updateBulkBar();
+}
+function updateBulkBar(){
+  const n=selectedIds.size;
+  document.getElementById('bulkBar').classList.toggle('visible',n>0);
+  document.getElementById('bulkCount').textContent=n+' candidate'+(n>1?'s':'')+' selected';
+}
+function bulkDelete(){
+  const n=selectedIds.size;if(!n)return;
+  if(!confirm('Delete '+n+' candidate'+(n>1?'s':'')+' permanently?'))return;
+  candidates=candidates.filter(c=>!selectedIds.has(c.id));
+  persist();clearSel();renderAll();toast(n+' deleted.');
+}
+function openBulkStage(){
+  if(!selectedIds.size)return;
+  document.getElementById('bulkStageSel').innerHTML=STAGES.map(s=>`<option value="${s.id}">${s.label}</option>`).join('');
+  document.getElementById('bulkStageOverlay').classList.add('open');
+}
+function closeBulkStage(){document.getElementById('bulkStageOverlay').classList.remove('open');}
+function confirmBulkStage(){
+  const status=document.getElementById('bulkStageSel').value;
+  closeBulkStage();
+  if(status==='rejected'||status==='withdrew'){
+    openOutcomeModal(null,status,[...selectedIds]);return;
+  }
+  candidates.forEach(c=>{if(selectedIds.has(c.id))c.status=status;});
+  persist();clearSel();renderAll();toast('Stage updated.');
+}
+
+// ══════════════════════════════════════════════
+//  VIEWS
+// ══════════════════════════════════════════════
+function setView(v){
+  view=v;clearSel();
+  ['sourcing','pipeline','all'].forEach(id=>document.getElementById('nav-'+id).classList.toggle('active',id===v));
+  const t={sourcing:'Sourcing <span>Pool</span>',pipeline:'Active <span>Pipeline</span>',all:'All <span>Candidates</span>'};
+  document.getElementById('pageTitle').innerHTML=t[v];
+  document.getElementById('srcBanner').style.display=v==='sourcing'?'flex':'none';
+  document.getElementById('filterStatus').style.display=v==='sourcing'?'none':'';
+  renderTable();
+}
+function filterByRole(id){filterRoleId=filterRoleId===id?null:id;renderAll();}
+
+// ══════════════════════════════════════════════
+//  ADD / EDIT CANDIDATE
+// ══════════════════════════════════════════════
+function openAddModal(id){
+  editingId=id||null;populateSel();
+  if(id){
+    const c=candidates.find(x=>x.id===id);
+    document.getElementById('addTitle').innerHTML='Edit <span>Candidate</span>';
+    document.getElementById('cFirst').value=c.firstName;document.getElementById('cLast').value=c.lastName;
+    document.getElementById('cEmail').value=c.email||'';document.getElementById('cPhone').value=c.phone||'';
+    document.getElementById('cRole').value=c.roleId;document.getElementById('cStatus').value=c.status;
+    document.getElementById('cCompany').value=c.company||'';document.getElementById('cJobTitle').value=c.jobTitle||'';
+    document.getElementById('cSource').value=c.source||'';document.getElementById('cLink').value=c.link||'';
+    document.getElementById('cNotes').value=c.notes||'';
+  } else {
+    document.getElementById('addTitle').innerHTML='Add <span>Candidate</span>';
+    ['cFirst','cLast','cEmail','cPhone','cCompany','cJobTitle','cLink','cNotes','liUrl'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('cStatus').value='contacted';document.getElementById('cSource').value='';
+    document.getElementById('liStatus').textContent='';document.getElementById('liStatus').className='li-status';
+  }
+  document.getElementById('addOverlay').classList.add('open');
+}
+function closeAdd(){document.getElementById('addOverlay').classList.remove('open');editingId=null;}
+function saveCandidate(){
+  const first=document.getElementById('cFirst').value.trim();
+  const last=document.getElementById('cLast').value.trim();
+  const roleId=document.getElementById('cRole').value;
+  if(!first||!last){alert('First and last name are required.');return;}
+  const data={firstName:first,lastName:last,email:document.getElementById('cEmail').value.trim(),
+    phone:document.getElementById('cPhone').value.trim(),roleId,status:document.getElementById('cStatus').value,
+    company:document.getElementById('cCompany').value.trim(),jobTitle:document.getElementById('cJobTitle').value.trim(),
+    source:document.getElementById('cSource').value,link:document.getElementById('cLink').value.trim(),
+    notes:document.getElementById('cNotes').value.trim()};
+  if(editingId){Object.assign(candidates.find(c=>c.id===editingId),data);}
+  else{candidates.push({id:uid(),...data,feedback:[],createdAt:Date.now()});}
+  persist();closeAdd();renderAll();
+}
+
+// ══════════════════════════════════════════════
+//  LINKEDIN
+// ══════════════════════════════════════════════
+async function importLI(){
+  const url=document.getElementById('liUrl').value.trim();
+  if(!url){liSt('Enter a LinkedIn URL first.','error');return;}
+  liSt('Analyzing URL…','loading');
+  try{
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({system_instruction:{parts:[{text:'Extract candidate info from a LinkedIn URL. Return ONLY valid JSON: firstName, lastName, email (empty string), phone (empty string), company (empty string), jobTitle (empty string), source ("LinkedIn"), link (the url). No markdown.'}]},
+        contents:[{role:'user',parts:[{text:'LinkedIn URL: '+url}]}]})});
+    const d=await res.json();
+    if(d.error)throw new Error(d.error.message);
+    const p=JSON.parse((d.candidates?.[0]?.content?.parts?.[0]?.text||'{}').replace(/```json|```/g,'').trim());
+    if(p.firstName)document.getElementById('cFirst').value=p.firstName;
+    if(p.lastName)document.getElementById('cLast').value=p.lastName;
+    if(p.company)document.getElementById('cCompany').value=p.company;
+    if(p.jobTitle)document.getElementById('cJobTitle').value=p.jobTitle;
+    document.getElementById('cSource').value='LinkedIn';document.getElementById('cLink').value=url;
+    liSt(p.firstName?'✓ Info extracted — verify below':'⚠ Could not read name. Fill manually.',p.firstName?'success':'error');
+  }catch(e){liSt('Fill the form manually below.','error');}
+}
+function liSt(m,t){const el=document.getElementById('liStatus');el.textContent=m;el.className='li-status '+t;}
+
+// ══════════════════════════════════════════════
+//  DETAIL
+// ══════════════════════════════════════════════
+function openDet(id){
+  detId=id;
+  const c=candidates.find(x=>x.id===id);
+  const role=roles.find(r=>r.id===c.roleId);
+  document.getElementById('dAvatar').textContent=((c.firstName[0]||'')+(c.lastName[0]||'')).toUpperCase();
+  document.getElementById('dName').textContent=c.firstName+' '+c.lastName;
+  document.getElementById('dMeta').innerHTML=[
+    role&&`<span class="mpill">🏷 ${role.title}</span>`,
+    c.company&&`<span class="mpill">🏢 ${c.company}</span>`,
+    c.jobTitle&&`<span class="mpill">💼 ${c.jobTitle}</span>`,
+    c.email&&`<span class="mpill">✉ ${c.email}</span>`,
+    c.link&&`<span class="mpill"><a href="${c.link}" target="_blank" style="color:var(--teal)">🔗 Profile</a></span>`,
+  ].filter(Boolean).join('');
+  document.getElementById('pTrack').innerHTML=STAGES.map(s=>
+    `<div class="ps ${c.status===s.id?'act-'+s.id:''}" onclick="clickStage('${s.id}')">${s.short}</div>`
+  ).join('');
+  document.getElementById('dInfo').innerHTML=[
+    c.email&&ic('Email',c.email),c.phone&&ic('Phone',c.phone),
+    c.source&&ic('Source',c.source),role&&ic('Role',role.title),
+    c.company&&ic('Company',c.company),c.jobTitle&&ic('Title',c.jobTitle),
+    ic('Added',c.createdAt?new Date(c.createdAt).toLocaleDateString():'—'),
+    ic('Stage',STAGES.find(s=>s.id===c.status)?.label||'—'),
+    c.outcomeReason&&ic('Reason',c.outcomeReason),
+  ].filter(Boolean).join('');
+  document.getElementById('dNotes').textContent=c.notes||'No notes.';
+  renderFeedback(c);
+  document.getElementById('mvPipelineBtn').style.display=c.status==='contacted'?'':'none';
+  document.getElementById('detOverlay').classList.add('open');
+}
+const ic=(l,v)=>`<div class="icell"><div class="il">${l}</div><div class="iv">${v}</div></div>`;
+function closeDet(){document.getElementById('detOverlay').classList.remove('open');detId=null;}
+function editFromDet(){const id=detId;closeDet();openAddModal(id);}
+
+function clickStage(status){
+  if(status==='rejected'||status==='withdrew'){openOutcomeModal(detId,status,[]);return;}
+  const c=candidates.find(x=>x.id===detId);
+  c.status=status;persist();openDet(detId);renderAll();
+}
+function moveToPipeline(){candidates.find(x=>x.id===detId).status='screening1';persist();closeDet();setView('pipeline');renderAll();}
+function quickMove(id){event.stopPropagation();candidates.find(x=>x.id===id).status='screening1';persist();setView('pipeline');renderAll();}
+
+function renderFeedback(c){
+  const fb=c.feedback||[];
+  document.getElementById('fbList').innerHTML=fb.length
+    ?fb.map(f=>{
+      const isOutcome=f.author==='System'&&(f.text.startsWith('Rejected')||f.text.startsWith('Withdrew'));
+      const cls=isOutcome?(f.text.startsWith('Withdrew')?'fb-item fb-withdrew':'fb-item fb-outcome'):'fb-item';
+      return `<div class="${cls}"><div class="fb-top"><span class="fb-author">${f.author||'Anon'}</span><span class="fb-date">${new Date(f.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span></div><div class="fb-text">${f.text}</div></div>`;
+    }).join('')
+    :'<div style="font-size:13px;color:var(--muted)">No notes yet.</div>';
+}
+function addFeedback(){
+  const text=document.getElementById('fbText').value.trim();if(!text)return;
+  const c=candidates.find(x=>x.id===detId);
+  if(!c.feedback)c.feedback=[];
+  c.feedback.push({author:document.getElementById('fbAuthor').value.trim()||'Recruiter',text,date:Date.now()});
+  persist();renderFeedback(c);document.getElementById('fbText').value='';
+}
+function deleteCand(){
+  if(!confirm('Delete this candidate permanently?'))return;
+  candidates=candidates.filter(c=>c.id!==detId);
+  persist();closeDet();renderAll();
+}
+
+// ══════════════════════════════════════════════
+//  OUTCOME MODAL
+// ══════════════════════════════════════════════
+let outcomeTargetId=null,outcomeBulkIds=[],outcomeStatus='',selectedReason='';
+
+function openOutcomeModal(candidateId,status,bulkIds){
+  outcomeTargetId=candidateId;outcomeBulkIds=bulkIds||[];outcomeStatus=status;selectedReason='';
+  const isRej=status==='rejected';
+  document.getElementById('outcomeTitle').innerHTML='Mark as <span>'+(isRej?'Rejected':'Withdrew')+'</span>';
+  const btn=document.getElementById('outcomeBtn');
+  btn.className='btn '+(isRej?'btn-danger':'btn-outline');
+  btn.style.background=isRej?'':'var(--amber)';btn.style.color=isRej?'':'#fff';
+  document.getElementById('outcomeNotes').value='';
+  const reasons=isRej?REJECTED_REASONS:WITHDREW_REASONS;
+  document.getElementById('outcomeChips').innerHTML=reasons.map(r=>`<div class="o-chip" onclick="selReason(this,'${r.replace(/'/g,"&#39;")}')">${r}</div>`).join('');
+  document.getElementById('outcomeOverlay').classList.add('open');
+}
+function selReason(el,reason){
+  document.querySelectorAll('.o-chip').forEach(c=>c.classList.remove('sel-rej','sel-wit'));
+  el.classList.add(outcomeStatus==='rejected'?'sel-rej':'sel-wit');
+  selectedReason=reason;
+}
+function closeOutcome(){document.getElementById('outcomeOverlay').classList.remove('open');}
+function confirmOutcome(){
+  const notes=document.getElementById('outcomeNotes').value.trim();
+  const entry={author:'System',text:(outcomeStatus==='rejected'?'Rejected':'Withdrew')+(selectedReason?' — Reason: '+selectedReason:'')+(notes?' | '+notes:''),date:Date.now()};
+  const apply=(c)=>{c.status=outcomeStatus;c.outcomeReason=selectedReason;c.outcomeNotes=notes;if(!c.feedback)c.feedback=[];c.feedback.push(entry);};
+  if(outcomeBulkIds.length){
+    candidates.forEach(c=>{if(outcomeBulkIds.includes(c.id))apply(c);});
+    persist();clearSel();renderAll();closeOutcome();
+    toast(outcomeBulkIds.length+' candidates marked as '+(outcomeStatus==='rejected'?'Rejected':'Withdrew')+'.');
+  } else if(outcomeTargetId){
+    const c=candidates.find(x=>x.id===outcomeTargetId);if(c)apply(c);
+    persist();renderAll();closeOutcome();if(detId)openDet(detId);
+  }
+}
+
+// ══════════════════════════════════════════════
+//  ROLES
+// ══════════════════════════════════════════════
+function openRoleModal(id){
+  editRoleId=id||null;
+  if(id){const r=roles.find(x=>x.id===id);document.getElementById('roleModalTitle').innerHTML='Edit <span>Role</span>';document.getElementById('roleTitle').value=r.title;document.getElementById('roleDept').value=r.dept||'';document.getElementById('roleDesc').value=r.desc||'';}
+  else{document.getElementById('roleModalTitle').innerHTML='New <span>Role</span>';['roleTitle','roleDept','roleDesc'].forEach(i=>document.getElementById(i).value='');}
+  document.getElementById('roleOverlay').classList.add('open');
+}
+function closeRoleModal(){document.getElementById('roleOverlay').classList.remove('open');editRoleId=null;}
+function saveRole(){
+  const title=document.getElementById('roleTitle').value.trim();if(!title){alert('Title required.');return;}
+  if(editRoleId){Object.assign(roles.find(x=>x.id===editRoleId),{title,dept:document.getElementById('roleDept').value.trim(),desc:document.getElementById('roleDesc').value.trim()});}
+  else{roles.push({id:uid(),title,dept:document.getElementById('roleDept').value.trim(),desc:document.getElementById('roleDesc').value.trim()});}
+  persist();closeRoleModal();renderAll();
+}
+function deleteRole(id){
+  if(candidates.some(c=>c.roleId===id)){alert('Cannot delete a role with candidates.');return;}
+  if(!confirm('Delete this role?'))return;
+  roles=roles.filter(r=>r.id!==id);persist();renderAll();
+}
+
+// ══════════════════════════════════════════════
+//  CSV IMPORT
+// ══════════════════════════════════════════════
+let csvRows=[],csvHeaders=[];
+const CSV_FIELDS=[
+  {val:'firstName',label:'First Name'},{val:'lastName',label:'Last Name'},
+  {val:'email',label:'Email'},{val:'phone',label:'Phone'},
+  {val:'company',label:'Company'},{val:'jobTitle',label:'Job Title'},
+  {val:'source',label:'Source'},{val:'notes',label:'Notes'},
+  {val:'link',label:'LinkedIn / URL'},{val:'',label:'— Skip —'},
+];
+function openCsvModal(){
+  csvRows=[];csvHeaders=[];
+  document.getElementById('csvPreview').style.display='none';
+  document.getElementById('csvImportBtn').style.display='none';
+  document.getElementById('csvResult').style.display='none';
+  document.getElementById('csvFile').value='';
+  document.getElementById('csvDrop').classList.remove('drag');
+  document.getElementById('csvRole').innerHTML=roles.map(r=>`<option value="${r.id}">${r.title}</option>`).join('');
+  document.getElementById('csvStage').innerHTML=STAGES.map(s=>`<option value="${s.id}">${s.label}</option>`).join('');
+  document.getElementById('csvOverlay').classList.add('open');
+}
+function closeCsvModal(){document.getElementById('csvOverlay').classList.remove('open');}
+function handleCsvDrop(e){e.preventDefault();document.getElementById('csvDrop').classList.remove('drag');if(e.dataTransfer.files[0])handleCsvFile(e.dataTransfer.files[0]);}
+function handleCsvFile(file){if(!file)return;const r=new FileReader();r.onload=e=>parseCsv(e.target.result);r.readAsText(file);}
+function parseCsvLine(line){const res=[];let cur='',inQ=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){inQ=!inQ;}else if(c===','&&!inQ){res.push(cur.trim());cur='';}else{cur+=c;}}res.push(cur.trim());return res;}
+function parseCsv(text){
+  const lines=text.replace(/\r\n/g,'\n').replace(/\r/g,'\n').split('\n').filter(l=>l.trim());
+  if(lines.length<2){alert('CSV needs at least a header and one row.');return;}
+  csvHeaders=parseCsvLine(lines[0]);
+  csvRows=lines.slice(1).map(parseCsvLine).filter(r=>r.some(c=>c.trim()));
+  const autoMap={firstName:['first','firstname','given'],lastName:['last','lastname','surname','family'],email:['email','mail','correo'],phone:['phone','tel','mobile','celular'],company:['company','employer','empresa'],jobTitle:['title','position','jobtitle','cargo'],source:['source','fuente'],notes:['notes','comment','notas'],link:['linkedin','url','link','profile']};
+  const mappings=csvHeaders.map(h=>{const hl=h.toLowerCase().trim();let found='';Object.keys(autoMap).forEach(f=>{if(autoMap[f].some(a=>hl.includes(a)))found=f;});return found;});
+  document.getElementById('csvRowCount').textContent=csvRows.length+' rows';
+  document.getElementById('csvInfo').textContent='Preview: '+csvRows.slice(0,3).map(r=>(r[0]||'')+(r[1]?' '+r[1]:'')).filter(Boolean).join(', ')+(csvRows.length>3?'…':'');
+  const fo=CSV_FIELDS.map(f=>`<option value="${f.val}">${f.label}</option>`).join('');
+  document.getElementById('csvMapArea').innerHTML=csvHeaders.map((h,i)=>{
+    const opts=CSV_FIELDS.map(f=>`<option value="${f.val}"${mappings[i]===f.val?' selected':''}>${f.label}</option>`).join('');
+    return `<div class="csv-map-row"><div class="col-name" title="${h}">${h}</div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg><select id="cm${i}" onchange="checkCsvReady()">${opts}</select></div>`;
+  }).join('');
+  document.getElementById('csvPreview').style.display='';
+  checkCsvReady();
+}
+function checkCsvReady(){
+  const has=csvHeaders.some((_,i)=>{const el=document.getElementById('cm'+i);return el&&el.value;});
+  document.getElementById('csvImportBtn').style.display=has?'':'none';
+}
+function runCsvImport(){
+  const roleId=document.getElementById('csvRole').value;
+  const status=document.getElementById('csvStage').value;
+  if(!roleId){alert('Select a job role.');return;}
+  const map={};csvHeaders.forEach((_,i)=>{const el=document.getElementById('cm'+i);if(el&&el.value)map[i]=el.value;});
+  let added=0,skipped=0;
+  csvRows.forEach(row=>{
+    const c={};Object.keys(map).forEach(i=>{c[map[i]]=(row[i]||'').trim();});
+    if(!c.firstName&&!c.lastName){skipped++;return;}
+    if(c.firstName&&!c.lastName&&c.firstName.includes(' ')){const p=c.firstName.trim().split(' ');c.lastName=p.slice(1).join(' ');c.firstName=p[0];}
+    candidates.push({id:uid(),firstName:c.firstName||'Unknown',lastName:c.lastName||'',email:c.email||'',phone:c.phone||'',company:c.company||'',jobTitle:c.jobTitle||'',source:c.source||'CSV Import',notes:c.notes||'',link:c.link||'',roleId,status,feedback:[],createdAt:Date.now()});
+    added++;
+  });
+  persist();renderAll();
+  const res=document.getElementById('csvResult');
+  res.className='import-res '+(added>0?'ok':'err');
+  res.textContent=added>0?'✓ Imported '+added+' candidate'+(added>1?'s':'')+(skipped?' ('+skipped+' skipped)':'')+'.':(skipped+' rows skipped — no name found. Check column mapping.');
+  res.style.display='';
+  document.getElementById('csvImportBtn').style.display='none';
+  if(added>0)setTimeout(closeCsvModal,1800);
+}
+
+// ══════════════════════════════════════════════
+//  EXPORT / BACKUP / RESTORE
+// ══════════════════════════════════════════════
+function exportCSV(){
+  const hdr=['First','Last','Email','Phone','Company','Title','Role','Stage','Reason','Source','Added','Notes','Feedback'];
+  const rows=candidates.map(c=>{
+    const r=roles.find(x=>x.id===c.roleId);const s=STAGES.find(x=>x.id===c.status);
+    return[c.firstName,c.lastName,c.email||'',c.phone||'',c.company||'',c.jobTitle||'',r?r.title:'',s?s.label:'',c.outcomeReason||'',c.source||'',c.createdAt?new Date(c.createdAt).toLocaleDateString():'',( c.notes||'').replace(/,/g,';'),(c.feedback||[]).length];
+  });
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[hdr,...rows].map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='rainfall-candidates.csv';a.click();
+}
+function exportBackup(){
+  const data=JSON.stringify({candidates,roles,exportedAt:new Date().toISOString()},null,2);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='rainfall-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  toast('Backup downloaded!');
+}
+function restoreBackup(input){
+  const file=input.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(!data.candidates||!data.roles){alert('Invalid backup file.');return;}
+      if(!confirm('This will replace ALL current data with the backup. Continue?'))return;
+      candidates=data.candidates;roles=data.roles;
+      persist();renderAll();toast('Backup restored — '+candidates.length+' candidates loaded!');
+    }catch(err){alert('Could not read backup file.');}
+  };
+  r.readAsText(file);input.value='';
+}
+function hardRefresh(){persist();renderAll();toast('Refreshed!');}
+
+// ══════════════════════════════════════════════
+//  AI CHAT
+// ══════════════════════════════════════════════
+let apiKey=sessionStorage.getItem('rct_geminikey')||'';
+function saveApiKey(){
+  const val=document.getElementById('apiKeyInput').value.trim();
+  if(!val.startsWith('AIza')){alert('Please enter a valid Gemini API key (starts with AIza).');return;}
+  apiKey=val;sessionStorage.setItem('rct_geminikey',val);
+  setApiConnected(true);
+  appendMsg('ai','Connected! I can see and modify all your ATS data. Ask me to update stages, add candidates, manage roles, or anything else.');
+}
+function setApiConnected(on){
+  document.getElementById('apiKeyBar').style.display=on?'none':'';
+  document.getElementById('aiDot').className='ai-dot'+(on?' on':'');
+  document.getElementById('aiBadge').textContent=on?'Connected':'No Key';
+  document.getElementById('aiBadge').className='ai-badge'+(on?' on':'');
+  document.getElementById('aiInput').disabled=!on;
+  document.getElementById('aiSendBtn').disabled=!on;
+}
+if(apiKey)setApiConnected(true);
+function aiKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAI();}}
+async function sendAI(){
+  if(!apiKey){alert('Enter your API key first.');return;}
+  const input=document.getElementById('aiInput');
+  const msg=input.value.trim();if(!msg)return;
+  input.value='';appendMsg('user',msg);
+  document.getElementById('aiSendBtn').disabled=true;
+  const snap={candidates:candidates.map(c=>({id:c.id,name:c.firstName+' '+c.lastName,email:c.email||'',roleId:c.roleId,roleName:(roles.find(r=>r.id===c.roleId)||{}).title||'',status:c.status,stageLabel:(STAGES.find(s=>s.id===c.status)||{}).label||'',company:c.company||'',jobTitle:c.jobTitle||'',source:c.source||'',notes:c.notes||'',feedbackCount:(c.feedback||[]).length})),roles:roles.map(r=>({id:r.id,title:r.title,dept:r.dept||''})),stages:STAGES.map(s=>({id:s.id,label:s.label}))};
+  const sys='You are an AI assistant in Rainfall Health Candidate Tracker. Stages: '+STAGES.map(s=>s.id+'='+s.label).join(', ')+'. When changes needed, give a brief explanation then <actions>[...]</actions> with: {"type":"updateCandidate","id":"...","fields":{...}} or {"type":"addCandidate","data":{...}} or {"type":"deleteCandidate","id":"..."} or {"type":"addRole","data":{...}} or {"type":"updateRole","id":"...","fields":{...}} or {"type":"deleteRole","id":"..."}. Only include <actions> if changes needed. Be concise.';
+  const msgs=aiHistory.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
+  msgs.push({role:'user',parts:[{text:'Data: '+JSON.stringify(snap)+'\n\nRequest: '+msg}]});
+  if(msgs.length>20)msgs.splice(0,msgs.length-18);
+  try{
+    const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system_instruction:{parts:[{text:sys}]},contents:msgs})});
+    const d=await res.json();
+    if(d.error){appendMsg('ai','API error: '+d.error.message);document.getElementById('aiSendBtn').disabled=false;return;}
+    const reply=d.candidates?.[0]?.content?.parts?.[0]?.text||'';
+    const am=reply.match(/<actions>([\s\S]*?)<\/actions>/);
+    const clean=reply.replace(/<actions>[\s\S]*?<\/actions>/,'').trim();
+    if(am){try{applyActions(JSON.parse(am[1].trim()));}catch(e){}}
+    aiHistory.push({role:'user',content:'Data: '+JSON.stringify(snap)+'\n\nRequest: '+msg});
+    aiHistory.push({role:'assistant',content:clean||'Done.'});
+    if(aiHistory.length>20)aiHistory=aiHistory.slice(-18);
+    appendMsg('ai',clean||'Done!');
+  }catch(e){appendMsg('ai','Connection error. Check your API key.');}
+  document.getElementById('aiSendBtn').disabled=false;
+}
+function applyActions(acts){
+  let changed=false;
+  for(const a of acts){
+    if(a.type==='updateCandidate'){const c=candidates.find(x=>x.id===a.id);if(c){Object.assign(c,a.fields);changed=true;}}
+    else if(a.type==='addCandidate'){candidates.push({id:uid(),...a.data,feedback:[],createdAt:Date.now()});changed=true;}
+    else if(a.type==='deleteCandidate'){candidates=candidates.filter(x=>x.id!==a.id);changed=true;}
+    else if(a.type==='addRole'){roles.push({id:uid(),...a.data});changed=true;}
+    else if(a.type==='updateRole'){const r=roles.find(x=>x.id===a.id);if(r){Object.assign(r,a.fields);changed=true;}}
+    else if(a.type==='deleteRole'){roles=roles.filter(x=>x.id!==a.id);changed=true;}
+  }
+  if(changed){persist();renderAll();}
+}
+function appendMsg(who,text){
+  const wrap=document.getElementById('aiMsgs');
+  const d=document.createElement('div');d.className='msg msg-'+who;
+  d.innerHTML='<div class="msg-lbl">'+(who==='ai'?'Assistant':'You')+'</div>'+text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  wrap.appendChild(d);wrap.scrollTop=wrap.scrollHeight;
+}
+function toast(m){const t=document.createElement('div');t.className='toast-el';t.textContent=m;document.body.appendChild(t);setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),300);},2200);}
+
+// Close overlays on backdrop click
+['addOverlay','detOverlay','roleOverlay','outcomeOverlay','bulkStageOverlay','csvOverlay'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+});
+
+setView('pipeline');
+</script>
+</body>
+</html>
